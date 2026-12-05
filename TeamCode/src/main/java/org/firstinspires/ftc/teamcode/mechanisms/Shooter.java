@@ -12,8 +12,8 @@ import dev.nextftc.units.Units;
 
 public class Shooter implements Mechanism {
     public static final double TICKS_PER_REV = 28.0; // Typical 6000 RPM bare motor (e.g. REV HD Hex 1:1)
-    public static double MAX_RPM = 3375;
-    public static double RPM_TOLERANCE = 30; // Tight window (+/- 30 RPM) prevents early/overshot feeding
+    public static double MAX_RPM = 3415; // Bumped from 3375 to fix slight undershoot on later shots
+    public static double RPM_TOLERANCE = 30;
 
     // Valid FTC Servo Positions in range [0.0, 1.0]
     public static double GATE_OPEN_POS = 0.2;
@@ -26,7 +26,6 @@ public class Shooter implements Mechanism {
     public final NextServo servo2 = new NextServo(RobotController.controlHub(), Config.adj);
 
     private double targetRpm = 0.0;
-    private boolean autoGateEnabled = false;
 
     public Shooter() {
         // Set encoder conversion: 1 revolution per 28 encoder counts
@@ -36,26 +35,15 @@ public class Shooter implements Mechanism {
         motor.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.FLOAT);
 
         motor.getVelocityConstants()
-                .withP(0.0065)
+                .withP(0.007)
                 .withI(0.00005)
                 .withD(0.00025)
                 .withV(0.00018)
                 .withS(0.02);
     }
 
-    /**
-     * Called periodically during OpMode loop to automatically open the gate
-     * once the flywheel reaches desired target speed.
-     */
     @Override
     public void periodic() {
-        if (autoGateEnabled) {
-            if (isReadyToShoot()) {
-                servo.setPosition(GATE_OPEN_POS); // Auto-open gate when target RPM is reached
-            } else {
-                servo.setPosition(GATE_CLOSED_POS); // Keep gate closed while spinning up or recovering speed
-            }
-        }
         motor.update();
     }
 
@@ -68,21 +56,10 @@ public class Shooter implements Mechanism {
         setVelocityRPM(MAX_RPM);
     }
 
-    /** Spin up flywheel and automatically open gate when desired RPM is reached */
-    public void spinUpWithAutoGate() {
-        spinUp();
-        this.autoGateEnabled = true;
-    }
-
     public void stopFlywheel() {
         this.targetRpm = 0.0;
-        this.autoGateEnabled = false;
         motor.setThrottle(0.0);
         closeGate();
-    }
-
-    public void setAutoGateEnabled(boolean enabled) {
-        this.autoGateEnabled = enabled;
     }
 
     public double getCurrentRPM() {
@@ -97,18 +74,15 @@ public class Shooter implements Mechanism {
         return Math.abs(getCurrentRPM() - targetRpm) <= toleranceRpm;
     }
 
-    /** Returns true only when flywheel is within +/- RPM_TOLERANCE of target speed */
     public boolean isReadyToShoot() {
         return targetRpm > 0 && isAtTargetVelocity(targetRpm, RPM_TOLERANCE);
     }
 
     public void openGate() {
-        this.autoGateEnabled = false;
         servo.setPosition(GATE_OPEN_POS);
     }
 
     public void closeGate() {
-        this.autoGateEnabled = false;
         servo.setPosition(GATE_CLOSED_POS);
     }
 
@@ -121,7 +95,7 @@ public class Shooter implements Mechanism {
     }
 
     public Command shoot() {
-        return instant(this::spinUpWithAutoGate);
+        return instant(this::spinUp);
     }
 
     public Command runFlywheel(double rpm) {
