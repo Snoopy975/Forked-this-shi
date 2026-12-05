@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad1;
-
 import com.pedropathing.ivy.Command;
-import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.data.Config;
 
@@ -17,23 +14,31 @@ public class Intake implements Mechanism {
     public Intake() {
         motor.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
     }
+
     public void runForward() {
-            motor.setThrottle(1.0);
+        motor.setThrottle(1.0);
+        motor.update();
     }
 
     /** Run intake reverse / eject at -1.0 power */
     public void runReverse() {
         motor.setThrottle(-1.0);
+        motor.update();
     }
 
     /** Stop intake motor */
     public void stopIntake() {
         motor.setThrottle(0.0);
+        motor.update();
     }
-
 
     public void halt() {
         stopIntake();
+    }
+
+    @Override
+    public void periodic() {
+        motor.update();
     }
 
     public Command run() {
@@ -48,4 +53,5 @@ public class Intake implements Mechanism {
         return instant(this::stopIntake);
     }
 }
+
 

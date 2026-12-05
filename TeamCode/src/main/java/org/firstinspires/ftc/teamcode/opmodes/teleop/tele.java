@@ -28,6 +28,10 @@ public class tele extends LinearOpMode {
 
 
         waitForStart();
+        if (isStopRequested()) return;
+
+        // Reset IMU yaw so field-centric heading aligns with robot's initial position at start
+        imu.resetYaw();
 
         while (opModeIsActive()) {
             double y = -gamepad1.left_stick_y;  // Forward / Backward
@@ -74,6 +78,7 @@ public class tele extends LinearOpMode {
             }
 
             // Run periodic loops for mechanisms
+            robot.drive.periodic();
             robot.shooter.periodic();
 
             // Execute NextFTC / Ivy scheduled commands
