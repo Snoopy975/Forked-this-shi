@@ -12,6 +12,8 @@ import org.firstinspires.ftc.teamcode.Robot;
 @TeleOp(name = "tele", group = "TeleOp")
 public class tele extends LinearOpMode {
 
+    private boolean lastXState = false;
+
     @Override
     public void runOpMode() {
         Scheduler.reset();
@@ -26,7 +28,6 @@ public class tele extends LinearOpMode {
                 RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
         imu.initialize(parameters);
 
-
         waitForStart();
         if (isStopRequested()) return;
 
@@ -40,13 +41,35 @@ public class tele extends LinearOpMode {
 
             double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
+            // 1. Slow-Mode Precision Trigger (Hold Left Trigger on Gamepad 1)
+            robot.drive.setSlowMode(gamepad1.left_trigger > 0.2);
+
+            // 2. Reset Field-Centric Forward Direction (Gamepad 1 Y)
             if (gamepad1.y) {
                 imu.resetYaw();
+                robot.drive.resetFieldCentricHeading(0.0);
+            }
+
+            // 3. Toggle Heading Lock (Gamepad 1 X)
+            if (gamepad1.x && !lastXState) {
+                robot.drive.setHeadingLock(!robot.drive.isHeadingLockEnabled(), botHeading);
+            }
+            lastXState = gamepad1.x;
+
+            // 4. Quick Snap-to-Angle Presets on Gamepad 1 D-Pad
+            if (gamepad1.dpad_up) {
+                robot.drive.snapToHeading(0.0); // Straight forward (0 deg)
+            } else if (gamepad1.dpad_down) {
+                robot.drive.snapToHeading(Math.PI); // Straight backward (180 deg)
+            } else if (gamepad1.dpad_left) {
+                robot.drive.snapToHeading(Math.toRadians(45)); // 45 deg left shot angle
+            } else if (gamepad1.dpad_right) {
+                robot.drive.snapToHeading(Math.toRadians(-45)); // 45 deg right shot angle
             }
 
             robot.drive.driveFieldCentric(y, x, rx, botHeading);
 
-            // Intake Mechanism Controls (A to intake forward; B to reverse/eject; stopped by default)
+            // --- Intake Mechanism Controls ---
             if (gamepad2.a) {
                 robot.intake.runForward();
             } else if (gamepad2.b) {
@@ -54,22 +77,23 @@ public class tele extends LinearOpMode {
             } else {
                 robot.intake.stopIntake();
             }
-
-            // Run intake periodic loop to monitor current and auto-stop when full
             robot.intake.periodic();
 
-            // Shooter Flywheel Controls (Auto-Opens Gate Once Ready)
+            // --- Shooter Flywheel & Manual Gate Controls ---
             if (gamepad2.right_bumper) {
-                robot.shooter.spinUpWithAutoGate();
-            } else if (!gamepad1.a) {
+                robot.shooter.spinUp();
+            } else {
                 robot.shooter.stopFlywheel();
             }
 
-            // Manual gate override on Gamepad 1 A
-            if (gamepad1.a) {
+            // Manual Gate Control (Hold Gamepad 2 Right Trigger OR Gamepad 1 A to feed balls)
+            if (gamepad2.right_trigger > 0.2 || gamepad1.a) {
                 robot.shooter.openGate();
+            } else {
+                robot.shooter.closeGate();
             }
 
+            // Hood / Angle Adjustment
             if (gamepad2.dpad_up) {
                 robot.shooter.setUp();
             }
@@ -84,16 +108,12 @@ public class tele extends LinearOpMode {
             // Execute NextFTC / Ivy scheduled commands
             Scheduler.execute();
 
-            // Drivers Telemetry
-            telemetry.addData("Heading (deg)", Math.toDegrees(botHeading));
-            telemetry.addData("Flywheel Velocity (RPM)", robot.shooter.getCurrentRPM());
+            // Championship Drivers Telemetry
+            telemetry.addData("Heading (deg)", String.format("%.1f°", Math.toDegrees(botHeading)));
+            telemetry.addData("Heading Lock", robot.drive.isHeadingLockEnabled() ? "ON" : "OFF");
+            telemetry.addData("Flywheel RPM", String.format("%.0f / %.0f", robot.shooter.getCurrentRPM(), robot.shooter.getTargetRPM()));
             telemetry.addData("Ready to Shoot?", robot.shooter.isReadyToShoot());
             telemetry.update();
         }
     }
 }
-
-
-
-
-
