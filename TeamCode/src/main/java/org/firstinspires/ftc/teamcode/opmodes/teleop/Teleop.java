@@ -1,10 +1,6 @@
-package org.firstinspires.ftc.teamcode.TeleOp;
-
-import static dev.nextftc.bindings.Bindings.button;
-import static dev.nextftc.ftc.ActiveOpMode.isStopRequested;
+package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -14,11 +10,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-import dev.nextftc.bindings.BindingManager;
-
-import dev.nextftc.hardware.impl.MotorEx;
-
-@TeleOp(name = "tele")
+@TeleOp(name = "tele_legacy")
 public class Teleop extends LinearOpMode {
     @Override
     public void runOpMode() {
@@ -48,7 +40,6 @@ public class Teleop extends LinearOpMode {
                 RevHubOrientationOnRobot.UsbFacingDirection.LEFT));
         imu.initialize(parameters);
 
-        telemetry.addData("servo position", servo.getPosition());
         telemetry.addData("adj position", servo2.getPosition());
 
         waitForStart();
@@ -103,18 +94,18 @@ public class Teleop extends LinearOpMode {
                 motor.setPower(0);
             }
 
-
             if (gamepad2.right_bumper) {
                 motor2.setPower(.78);
             } else {
                 motor2.setPower(0);
             }
             if (gamepad1.a) {
-                servo.setPosition(.6);
+                servo.setPosition(.25);
+                telemetry.addData("gate open", servo.getPosition());
             } else {
                 servo.setPosition(.75);
+                telemetry.addData("gate closed", servo.getPosition());
             }
-
 
             if (gamepad2.dpad_up) {
                 servo2.setPosition(.8);
@@ -125,3 +116,5 @@ public class Teleop extends LinearOpMode {
         }
     }
 }
+
+
