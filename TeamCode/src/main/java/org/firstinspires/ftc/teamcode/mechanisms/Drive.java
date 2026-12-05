@@ -13,9 +13,8 @@ public class Drive implements Mechanism {
     public final NextMotor backRight = new NextMotor(RobotController.controlHub(), Config.br);
 
     public Drive() {
-        // Reverse right-side motors to match standard mecanum drive hardware configuration
+        // Reverse frontRight motor to match proven robot hardware configuration
         frontRight.setDirection(NextMotor.Direction.REVERSE);
-        backRight.setDirection(NextMotor.Direction.REVERSE);
 
         frontLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
