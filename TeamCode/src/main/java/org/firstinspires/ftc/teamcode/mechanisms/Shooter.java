@@ -18,7 +18,7 @@ public class Shooter implements Mechanism {
     // Valid FTC Servo Positions in range [0.0, 1.0]
     public static double GATE_OPEN_POS = 0.2;
     public static double GATE_CLOSED_POS = 0.45;
-    public static double ADJ_UP_POS = .9;
+    public static double ADJ_UP_POS = .95;
     public static double ADJ_DOWN_POS = 0.4;
 
     public final NextServo servo = new NextServo(RobotController.controlHub(), Config.gate);
