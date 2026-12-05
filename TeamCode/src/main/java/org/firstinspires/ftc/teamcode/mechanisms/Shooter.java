@@ -12,8 +12,8 @@ import dev.nextftc.units.Units;
 
 public class Shooter implements Mechanism {
     public static final double TICKS_PER_REV = 28.0; // Typical 6000 RPM bare motor (e.g. REV HD Hex 1:1)
-    public static double MAX_RPM = 3050;
-    public static double RPM_TOLERANCE = 80.0; // Target velocity tolerance for auto-opening gate (+/- 80 RPM)
+    public static double MAX_RPM = 3100;
+    public static double RPM_TOLERANCE = 30.0; // Tight tolerance (+/- 30 RPM) for consistent multi-shot launches
 
     // Valid FTC Servo Positions in range [0.0, 1.0]
     public static double GATE_OPEN_POS = 0.2;
@@ -36,9 +36,9 @@ public class Shooter implements Mechanism {
         motor.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.FLOAT);
 
         motor.getVelocityConstants()
-                .withP(0.002)
+                .withP(0.003)
                 .withI(0.00001)
-                .withD(0.0001)
+                .withD(0.0002)
                 .withV(0.00018)
                 .withS(0.02);
     }
@@ -97,9 +97,9 @@ public class Shooter implements Mechanism {
         return Math.abs(getCurrentRPM() - targetRpm) <= toleranceRpm;
     }
 
-    /** Returns true only when flywheel speed is within target RPM tolerance band */
+    /** Returns true only once flywheel speed reaches at least 3070 RPM (MAX_RPM - 30) */
     public boolean isReadyToShoot() {
-        return isAtTargetVelocity(MAX_RPM, RPM_TOLERANCE);
+        return getCurrentRPM() >= (MAX_RPM - RPM_TOLERANCE);
     }
 
     public void openGate() {
