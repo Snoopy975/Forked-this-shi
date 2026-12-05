@@ -12,8 +12,8 @@ import dev.nextftc.units.Units;
 
 public class Shooter implements Mechanism {
     public static final double TICKS_PER_REV = 28.0; // Typical 6000 RPM bare motor (e.g. REV HD Hex 1:1)
-    public static double MAX_RPM = 3600;
-    public static double RPM_TOLERANCE = 100.0; // Target velocity tolerance for auto-opening gate (+/- 100 RPM)
+    public static double MAX_RPM = 3350;
+    public static double RPM_TOLERANCE = 80.0; // Target velocity tolerance for auto-opening gate (+/- 80 RPM)
 
     // Valid FTC Servo Positions in range [0.0, 1.0]
     public static double GATE_OPEN_POS = 0.2;
