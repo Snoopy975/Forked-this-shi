@@ -15,6 +15,13 @@ public class Shooter implements Mechanism {
     public static final double MAX_RPM = 3000;
     public static double RPM_TOLERANCE = 150.0; // Target velocity tolerance for auto-opening gate
 
+    // Tuned Feedforward & PID constants
+    public static double kP = 0.01;
+    public static double kI = 0.00001;
+    public static double kD = 0.0001;
+    public static double kV = 0.01;
+    public static double kS = 0.71;
+
     // Valid FTC Servo Positions in range [0.0, 1.0]
     public static double GATE_OPEN_POS = 0.2;
     public static double GATE_CLOSED_POS = 0.45;
@@ -32,28 +39,27 @@ public class Shooter implements Mechanism {
         // Set encoder conversion: 1 revolution per 28 encoder counts
         motor.setAnglePerCount(Units.getRotations(1.0 / TICKS_PER_REV));
 
+        // Uncomment if your shooter motor needs to be reversed (your test class used -power)
+        // motor.setDirection(NextMotor.Direction.REVERSE);
+
         // Set zero power behavior to FLOAT so the flywheel coasts naturally when stopping
         motor.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.FLOAT);
 
         motor.getVelocityConstants()
-                .withP(0.0005)
-                .withI(0.00001)
-                .withD(0.0001)
-                .withV(0.00018)
-                .withS(0.02);
+                .withP(kP)
+                .withI(kI)
+                .withD(kD)
+                .withV(kV)
+                .withS(kS);
     }
 
-    /**
-     * Called periodically during OpMode loop to automatically open the gate
-     * once the flywheel reaches desired target speed.
-     */
     @Override
     public void periodic() {
         if (autoGateEnabled) {
             if (isReadyToShoot()) {
-                servo.setPosition(GATE_OPEN_POS); // Auto-open gate when target RPM is reached
+                servo.setPosition(GATE_OPEN_POS);
             } else {
-                servo.setPosition(GATE_CLOSED_POS); // Keep gate closed while spinning up or recovering speed
+                servo.setPosition(GATE_CLOSED_POS);
             }
         }
         motor.update();
@@ -97,9 +103,9 @@ public class Shooter implements Mechanism {
         return Math.abs(getCurrentRPM() - targetRpm) <= toleranceRpm;
     }
 
-    /** Returns true only once flywheel speed reaches at least 4860 RPM */
+    /** Returns true once flywheel speed is within RPM_TOLERANCE of targetRpm */
     public boolean isReadyToShoot() {
-        return getCurrentRPM() >= MAX_RPM;
+        return targetRpm > 0 && getCurrentRPM() >= (targetRpm - RPM_TOLERANCE);
     }
 
     public void openGate() {
