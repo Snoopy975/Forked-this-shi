@@ -36,11 +36,11 @@ public class Shooter implements Mechanism {
         motor.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.FLOAT);
 
         motor.getVelocityConstants()
-                .withP(0.01)
+                .withP(0.0005)
                 .withI(0.00001)
                 .withD(0.0001)
-                .withV(0.01)
-                .withS(0.71);
+                .withV(0.00018)
+                .withS(0.02);
     }
 
     /**
