@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.robot.Robot;
 
 @TeleOp(name = "tele", group = "TeleOp")
 public class tele extends LinearOpMode {
@@ -37,7 +37,7 @@ public class tele extends LinearOpMode {
         while (opModeIsActive()) {
             double y = -gamepad1.left_stick_y;  // Forward / Backward
             double x = gamepad1.left_stick_x;   // Strafe Left / Right
-            double rx = gamepad1.right_stick_x; // Turn CCW / CW
+            double rx = -gamepad1.right_stick_x; // Turn CCW / CW
 
             double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
@@ -81,7 +81,7 @@ public class tele extends LinearOpMode {
 
             // --- Shooter Flywheel & Manual Gate Controls ---
             if (gamepad2.right_bumper) {
-                robot.shooter.spinUp();
+                robot.shooter.test();
             } else {
                 robot.shooter.stopFlywheel();
             }
@@ -96,6 +96,9 @@ public class tele extends LinearOpMode {
             // Hood / Angle Adjustment
             if (gamepad2.dpad_up) {
                 robot.shooter.setUp();
+            }
+            if (gamepad2.dpad_left){
+                robot.shooter.setMidlle();
             }
             if (gamepad2.dpad_down) {
                 robot.shooter.setDown();
